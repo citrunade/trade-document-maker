@@ -23,8 +23,12 @@ CURRENCY_NAMES = {
 }
 
 
+PRICE_DECIMALS = 2  # 单价小数位：界面、物料库、PDF/Word/Excel 统一
+
+
 def line_subtotal(quantity: float, unit_price: float) -> float:
-    return round(quantity * unit_price, 2)
+    # 按单据上显示的单价（2 位小数）计算，保证 数量 × 显示单价 = 总价
+    return round(quantity * round(unit_price, PRICE_DECIMALS), 2)
 
 
 def line_total_net_weight(quantity: float, net_weight: float) -> float:
@@ -193,15 +197,9 @@ def fmt_qty(value: float) -> str:
     return f"{value:,.3f}".rstrip("0").rstrip(".")
 
 
-PRICE_DECIMALS = 4
-
-
 def fmt_unit_price(value: float) -> str:
-    """单价至少 2 位、最多 4 位小数：0.125 显示为 0.125 而不是 0.13，保证 单价×数量 与总价对得上。"""
-    text = f"{value:,.{PRICE_DECIMALS}f}"
-    while text.endswith("0") and len(text.split(".")[1]) > 2:
-        text = text[:-1]
-    return text
+    """单价固定 2 位小数，带千分位。"""
+    return f"{value:,.{PRICE_DECIMALS}f}"
 
 
 def summary_parts(totals: dict) -> list:

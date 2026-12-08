@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import (
     QFileDialog,
 )
 
-from core import storage
+from core import storage, calc
 from core.models import make_product
 from ui.toast import notify
 from ui.ai_import_helper import (
@@ -30,6 +30,19 @@ COLUMNS = [
 
 UNITS = ["pcs", "set", "m", "kg", "box", "pair", "roll"]
 CURRENCIES = ["USD", "EUR", "RMB"]
+
+
+def _cell_text(key: str, value) -> str:
+    """物料表显示：单价最多 4 位小数，重量最多 3 位，尺寸去掉多余的 0（避免 0.30000000000000004 之类）。"""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return str(value)
+    if key == "unit_price":
+        return calc.fmt_unit_price(value)
+    if key in ("net_weight", "gross_weight"):
+        return calc.fmt_weight(value)
+    if key in ("length_mm", "width_mm", "height_mm"):
+        return f"{value:.1f}".rstrip("0").rstrip(".") if value else ""
+    return str(value)
 
 
 def _spin(maximum=1_000_000.0, decimals=3):
@@ -67,7 +80,7 @@ class ProductEditDialog(QDialog):
         self.width_mm.setValue(self.product.get("width_mm", 0.0))
         self.height_mm = _spin(100000, 1)
         self.height_mm.setValue(self.product.get("height_mm", 0.0))
-        self.unit_price = _spin(10_000_000, 2)
+        self.unit_price = _spin(10_000_000, calc.PRICE_DECIMALS)
         self.unit_price.setValue(self.product.get("unit_price", 0.0))
         self.currency = QComboBox()
         self.currency.addItems(CURRENCIES)
@@ -184,7 +197,7 @@ class ProductsTab(QWidget):
         self.table.setRowCount(len(rows))
         for r, p in enumerate(rows):
             for col_idx, (key, _) in enumerate(COLUMNS):
-                item = QTableWidgetItem(str(p.get(key, "")))
+                item = QTableWidgetItem(_cell_text(key, p.get(key, "")))
                 if col_idx == 0:
                     # 型号列携带完整记录引用，使编辑/删除不受列排序影响
                     item.setData(Qt.ItemDataRole.UserRole, p)

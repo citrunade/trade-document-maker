@@ -107,7 +107,7 @@ class ProductPickerDialog(QDialog):
             haystack = f"{p.get('model_no','')} {p.get('name_cn','')} {p.get('name_en','')} {p.get('hs_code','')}".lower()
             if term and term not in haystack:
                 continue
-            text = f"{p.get('model_no','')} | {p.get('name_cn','')} / {p.get('name_en','')} | {p.get('unit_price',0):.2f} {p.get('currency','USD')}"
+            text = f"{p.get('model_no','')} | {p.get('name_cn','')} / {p.get('name_en','')} | {calc.fmt_unit_price(p.get('unit_price',0))} {p.get('currency','USD')}"
             item = QListWidgetItem(text)
             item.setData(Qt.ItemDataRole.UserRole, p)
             self.list_widget.addItem(item)
@@ -417,7 +417,7 @@ class DocumentTab(QWidget):
             if product_currency and product_currency != doc_currency and product.get("unit_price"):
                 QMessageBox.warning(
                     self, "币种不一致",
-                    f"该产品在物料库中的单价为 {product_currency} {product.get('unit_price', 0):,.2f}，"
+                    f"该产品在物料库中的单价为 {product_currency} {calc.fmt_unit_price(product.get('unit_price', 0))}，"
                     f"而当前单据币种为 {doc_currency}。\n软件不会自动换算汇率，请在明细表中核对并修改单价。",
                 )
             line = make_doc_line(product, quantity=1)

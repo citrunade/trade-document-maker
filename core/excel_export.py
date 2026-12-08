@@ -24,7 +24,7 @@ WHITE_BOLD = Font(bold=True, color="FFFFFF")
 
 # 数字单元格格式：保留数值类型（便于客户在 Excel 中继续计算），同时显示千分位
 MONEY_FORMAT = "#,##0.00"
-PRICE_FORMAT = "#,##0.00##"
+PRICE_FORMAT = "#,##0.00"
 QTY_FORMAT = "#,##0.###"
 WEIGHT_FORMAT = "#,##0.00#"
 TOTAL_WEIGHT_FORMAT = "#,##0.00"
@@ -170,7 +170,7 @@ def export_document(doc: dict, filepath: str) -> str:
         _set(ws, row, c, line.get("model_no", "")); c += 1
         _set(ws, row, c, line.get("name_en", "")); c += 1
         _set(ws, row, c, line.get("name_cn", "")); c += 1
-        qty = line.get("quantity", 0)
+        qty = round(line.get("quantity", 0), 3)
         _set(ws, row, c, qty).number_format = "#,##0" if float(qty).is_integer() else QTY_FORMAT; c += 1
         _set(ws, row, c, line.get("unit", "")); c += 1
         if financial:
